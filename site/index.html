@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="description" content="Reboot Camp Coaching — Bill McGlone helps men over 40 get unstuck, rebuild momentum and create an epic second act.">
+<meta name="description" content="Life coaching for men over 40. Bill McGlone helps you get unstuck after divorce, job loss or burnout, rebuild momentum and create an epic second act. Book a free 60-minute intro call.">
 <meta name="author" content="Bill McGlone">
-<title>Reboot Camp Coaching — Helping Men Over 40 Win Their Second Half</title>
+<title>Life Coaching for Men Over 40 | Reboot Camp Coaching with Bill McGlone</title>
 <link rel="canonical" href="https://rebootcampcoaching.com/">
 
 <!-- Open Graph / LinkedIn / Facebook -->
@@ -34,32 +34,73 @@
 <link rel="stylesheet" href="landing.css?v=20260930">
 <link rel="icon" type="image/png" href="images/Favicon@0.75x.png">
 <link rel="icon" type="image/svg+xml" href="images/Favicon.svg">
+<link rel="apple-touch-icon" href="images/Favicon@0.75x.png">
+<meta name="theme-color" content="#0F172A">
+<link rel="alternate" type="application/rss+xml" title="Reboot Camp Podcast" href="https://rss.beehiiv.com/podcasts/019fede3-607b-7f64-bcbf-b101b95dc069.xml">
+<link rel="alternate" type="application/rss+xml" title="A Letter From Camp (newsletter)" href="https://rss.beehiiv.com/feeds/UvfEUB9QlF.xml">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "name": "Reboot Camp Coaching",
-  "url": "https://rebootcampcoaching.com/",
-  "image": "https://rebootcampcoaching.com/images/Reboot-Newsletter.png",
-  "description": "Bill McGlone helps men over 40 get unstuck, rebuild momentum and create an epic second act.",
-  "founder": {
-    "@type": "Person",
-    "name": "Bill McGlone"
-  },
-  "areaServed": "Worldwide",
-  "audience": {
-    "@type": "Audience",
-    "audienceType": "Men over 40"
-  }
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://rebootcampcoaching.com/#website",
+      "url": "https://rebootcampcoaching.com/",
+      "name": "Reboot Camp Coaching",
+      "publisher": { "@id": "https://rebootcampcoaching.com/#org" }
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://rebootcampcoaching.com/#org",
+      "name": "Reboot Camp Coaching",
+      "url": "https://rebootcampcoaching.com/",
+      "logo": "https://rebootcampcoaching.com/images/Reboot-dark.png",
+      "image": "https://rebootcampcoaching.com/images/image6.jpg",
+      "description": "Life coaching for men over 40. Bill McGlone helps men get unstuck, rebuild momentum and create an epic second act.",
+      "founder": { "@id": "https://rebootcampcoaching.com/#bill" },
+      "areaServed": "Worldwide",
+      "audience": { "@type": "PeopleAudience", "audienceType": "Men over 40", "suggestedGender": "male", "suggestedMinAge": 40 },
+      "sameAs": [
+        "https://podcasts.apple.com/us/podcast/id6807124706",
+        "https://open.spotify.com/show/51LyapIgE2mJryfr4vdM7q",
+        "https://www.youtube.com/channel/UCUXKyBnFdOjpTYax2XiBm5w",
+        "https://rebootcamp.beehiiv.com/"
+      ],
+      "makesOffer": {
+        "@type": "Offer",
+        "name": "Free 60-minute intro coaching call",
+        "price": "0",
+        "priceCurrency": "USD",
+        "url": "https://calendly.com/bill-rebootcampcoaching"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://rebootcampcoaching.com/#bill",
+      "name": "Bill McGlone",
+      "jobTitle": "Founder and Head Coach",
+      "image": "https://rebootcampcoaching.com/images/bill-headshot.jpg",
+      "worksFor": { "@id": "https://rebootcampcoaching.com/#org" }
+    },
+    {
+      "@type": "Book",
+      "name": "Reboot Camp: 10 Life-Altering Steps to Take You From Surviving to Thriving After 40",
+      "author": { "@id": "https://rebootcampcoaching.com/#bill" },
+      "bookFormat": "https://schema.org/EBook",
+      "image": "https://rebootcampcoaching.com/images/book-cover.jpg",
+      "isAccessibleForFree": true
+    }
+  ]
 }
 </script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <!-- Navigation -->
 <nav class="ebook-nav landing-nav" id="landing-nav" aria-label="Primary navigation">
-  <a href="#top" class="logo-wrap" aria-label="Reboot Camp home">
+  <a href="index.html" class="logo-wrap" aria-label="Reboot Camp home">
     <img src="images/Reboot-dark.svg" alt="Reboot Camp" class="logo">
   </a>
   <div class="landing-nav-links">
@@ -94,11 +135,13 @@
 </nav>
 <div class="nav-overlay" id="nav-overlay"></div>
 
+<main id="main">
+
 <!-- ============================================
      HERO
      ============================================ -->
 <header id="top" class="landing-hero">
-  <img src="images/image6.jpg" alt="Man standing on mountain peak with arms outstretched" class="landing-hero-image">
+  <img src="images/image6.jpg" alt="Man standing on mountain peak with arms outstretched" class="landing-hero-image" width="1333" height="1999" fetchpriority="high">
   <div class="landing-hero-overlay"></div>
   <div class="landing-hero-content landing-hero-has-cover">
     <div class="landing-hero-text">
@@ -122,7 +165,7 @@
 <section class="section-opener" aria-labelledby="narrative-title">
   <div class="ebook-body">
     <div class="author-2col">
-      <img src="images/bill-headshot.jpg" alt="Bill McGlone" class="author-photo"/>
+      <img src="images/bill-headshot.jpg" alt="Bill McGlone, founder and head coach of Reboot Camp" class="author-photo" width="598" height="800" loading="lazy" decoding="async"/>
       <div class="author-2col-content">
         <span class="toc-overline">A note from our founder and head coach</span>
         <h2 class="section-title animate-heading" id="narrative-title">Hi, I'm Bill McGlone.</h2>
@@ -158,10 +201,10 @@
      PRIMARY CTA
      ============================================ -->
 <section id="book-a-call" class="landing-cta-section">
-  <img src="images/pexels-timmossholder-7165477.jpg" alt="" class="landing-cta-bg" aria-hidden="true">
+  <img src="images/cta-bg.jpg" alt="" class="landing-cta-bg" aria-hidden="true" width="1920" height="1280" loading="lazy" decoding="async">
   <div class="landing-cta-card">
     <h2 class="landing-cta-title animate-heading">Get Started Today</h2>
-    <p class="landing-cta-text">free 60-minute call. No pressure, no hard sell — just a real conversation about where you are now and where you want to go.</p>
+    <p class="landing-cta-text">A free 60-minute call. No pressure, no hard sell — just a real conversation about where you are now and where you want to go.</p>
     <a href="https://calendly.com/bill-rebootcampcoaching" class="cta-button cta-button-dark" aria-label="Book a Call" target="_blank" rel="noopener">Book a Call</a>
   </div>
 </section>
@@ -241,7 +284,7 @@
       <p class="newsletter-disclaimer">Unsubscribe anytime.</p>
     </div>
     <div class="newsletter-media">
-      <img src="images/image2.jpg" alt="A Letter From The Camp newsletter" loading="lazy">
+      <img src="images/image2.jpg" alt="Two hands reaching toward each other" width="1400" height="932" loading="lazy" decoding="async">
     </div>
   </div>
 </section>
@@ -250,12 +293,14 @@
      CLOSING STATEMENT
      ============================================ -->
 <section class="closing-statement">
-  <img src="images/scoreboard.png" alt="" class="closing-bg" aria-hidden="true">
+  <img src="images/scoreboard.jpg" alt="" class="closing-bg" aria-hidden="true" width="1600" height="774" loading="lazy" decoding="async">
   <div class="closing-content">
     <h2 class="animate-heading">Halftime is over.<br>Game on.</h2>
     
   </div>
 </section>
+
+</main>
 
 <!-- ============================================
      FOOTER
@@ -263,6 +308,7 @@
 <footer class="ebook-footer" role="contentinfo">
   <img src="images/Reboot-dark.svg" alt="Reboot Camp" class="footer-logo">
   <p class="footer-signoff">Your legend is forged in the second half.</p>
+  <p class="footer-care">Reboot Camp is coaching, not therapy or medical care. If you're struggling or in crisis, call or text <a href="tel:988">988</a> (US Suicide &amp; Crisis Lifeline) — it's free, confidential and open 24/7.</p>
   <p class="footer-legal">© 2026 Reboot Camp · Bill McGlone · rebootcampcoaching.com<br>All rights reserved.</p>
   <div class="footer-producer">
     <span class="dn-produced">Produced by</span>
