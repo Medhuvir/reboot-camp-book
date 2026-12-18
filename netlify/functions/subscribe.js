@@ -8,6 +8,13 @@
 //   BEEHIIV_PUBLICATION_ID   required, starts with pub_
 //   BEEHIIV_AUTOMATION_ID    optional, the welcome/ebook automation (aut_...)
 //                            new subscribers get enrolled in
+//   TURNSTILE_SITE_KEY       Cloudflare Turnstile CAPTCHA, public site key
+//   TURNSTILE_SECRET_KEY     Cloudflare Turnstile CAPTCHA, secret key
+//                            Set both to require the CAPTCHA on every signup;
+//                            with either missing, the CAPTCHA is off.
+//
+// GET /api/subscribe returns { turnstileSiteKey } so the browser knows
+// whether to show the CAPTCHA (site/signup.js).
 
 const API_BASE = 'https://api.beehiiv.com/v2';
 
@@ -27,18 +34,40 @@ function json(statusCode, body) {
   };
 }
 
+function turnstileEnabled() {
+  return Boolean(process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY);
+}
+
+// Cloudflare checks the token the widget gave the browser. Tokens are
+// single-use and expire after 5 minutes. Fails closed: if Cloudflare can't
+// be reached, the signup is refused rather than let through unchecked.
+async function verifyTurnstile(token, ip) {
+  if (!token || typeof token !== 'string' || token.length > 2048) return false;
+  const form = new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY, response: token });
+  if (ip) form.set('remoteip', ip);
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: form,
+    });
+    const result = await res.json();
+    if (!result.success) console.warn('subscribe: Turnstile rejected', result['error-codes']);
+    return result.success === true;
+  } catch (err) {
+    console.error('subscribe: Turnstile verify failed', err);
+    return false;
+  }
+}
+
 function clean(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
 exports.handler = async function handler(event) {
-  if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-
-  const { BEEHIIV_API_KEY, BEEHIIV_PUBLICATION_ID, BEEHIIV_AUTOMATION_ID } = process.env;
-  if (!BEEHIIV_API_KEY || !BEEHIIV_PUBLICATION_ID) {
-    console.error('subscribe: BEEHIIV_API_KEY / BEEHIIV_PUBLICATION_ID not set');
-    return json(500, { error: 'Signup is temporarily unavailable. Please try again later.' });
+  if (event.httpMethod === 'GET') {
+    return json(200, { turnstileSiteKey: turnstileEnabled() ? process.env.TURNSTILE_SITE_KEY : null });
   }
+  if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
 
   let data;
   try {
@@ -55,6 +84,20 @@ exports.handler = async function handler(event) {
   const lastName = clean(data.last_name, 100);
 
   if (!EMAIL_RE.test(email)) return json(400, { error: 'Please enter a valid email address.' });
+
+  if (turnstileEnabled()) {
+    const headers = event.headers || {};
+    const ip = headers['x-nf-client-connection-ip'] || (headers['x-forwarded-for'] || '').split(',')[0].trim();
+    if (!(await verifyTurnstile(data.turnstile_token, ip))) {
+      return json(400, { error: 'Please complete the verification check and try again.', captcha: true });
+    }
+  }
+
+  const { BEEHIIV_API_KEY, BEEHIIV_PUBLICATION_ID, BEEHIIV_AUTOMATION_ID } = process.env;
+  if (!BEEHIIV_API_KEY || !BEEHIIV_PUBLICATION_ID) {
+    console.error('subscribe: BEEHIIV_API_KEY / BEEHIIV_PUBLICATION_ID not set');
+    return json(500, { error: 'Signup is temporarily unavailable. Please try again later.' });
+  }
 
   const customFields = [];
   if (firstName) customFields.push({ name: FIRST_NAME_FIELD, value: firstName });
