@@ -953,10 +953,3 @@ audio:focus-visible,
   color: var(--silver);
 }
 .footer-care a { color: var(--cyan); font-weight: 700; }
-
-/* Cloudflare Turnstile CAPTCHA, injected by signup.js above each submit button */
-.signup-captcha {
-  margin-top: 6px;
-  min-height: 0;
-}
-.signup-captcha:empty { display: none; }

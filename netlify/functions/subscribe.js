@@ -8,13 +8,22 @@
 //   BEEHIIV_PUBLICATION_ID   required, starts with pub_
 //   BEEHIIV_AUTOMATION_ID    optional, the welcome/ebook automation (aut_...)
 //                            new subscribers get enrolled in
-//   TURNSTILE_SITE_KEY       Cloudflare Turnstile CAPTCHA, public site key
-//   TURNSTILE_SECRET_KEY     Cloudflare Turnstile CAPTCHA, secret key
-//                            Set both to require the CAPTCHA on every signup;
-//                            with either missing, the CAPTCHA is off.
+//   ALTCHA_HMAC_KEY          optional, any long random string. Signs the spam
+//                            check's challenges. If unset, a key derived from
+//                            BEEHIIV_API_KEY is used, so the check is on
+//                            wherever signups work. Change it to invalidate
+//                            all outstanding challenges.
 //
-// GET /api/subscribe returns { turnstileSiteKey } so the browser knows
-// whether to show the CAPTCHA (site/signup.js).
+// Spam protection is ALTCHA-style proof of work (https://altcha.org), self-
+// hosted with no third party, no widget and nothing for visitors to click:
+//   GET /api/subscribe  → a signed challenge: find n where
+//                         SHA-256(salt + n) = challenge, 0 ≤ n ≤ maxnumber
+//   site/signup.js solves it in the background (≈0.4s desktop, 1–3s on a phone) and sends
+//   the answer with the signup, which is refused unless the answer is right,
+//   the signature is ours, the challenge hasn't expired, and at least
+//   MIN_SECONDS passed since it was issued (bots submit instantly).
+// The payload format matches the ALTCHA protocol, so the official widget
+// could replace signup.js's solver without server changes.
 
 const API_BASE = 'https://api.beehiiv.com/v2';
 
@@ -34,29 +43,51 @@ function json(statusCode, body) {
   };
 }
 
-function turnstileEnabled() {
-  return Boolean(process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY);
+const crypto = require('crypto');
+
+const ALTCHA_MAX_NUMBER = 200000;    // work factor: avg 100k hashes ≈ 0.4s desktop, 1–3s phone
+const ALTCHA_TTL_SECONDS = 30 * 60;  // a challenge is good for 30 minutes
+const MIN_SECONDS = 3;               // fastest believable human signup
+
+function altchaKey() {
+  if (process.env.ALTCHA_HMAC_KEY) return process.env.ALTCHA_HMAC_KEY;
+  if (process.env.BEEHIIV_API_KEY) {
+    // One-way and domain-separated: never reveals the Beehiiv key.
+    return crypto.createHash('sha256').update('altcha-hmac:' + process.env.BEEHIIV_API_KEY).digest('hex');
+  }
+  return null;
 }
 
-// Cloudflare checks the token the widget gave the browser. Tokens are
-// single-use and expire after 5 minutes. Fails closed: if Cloudflare can't
-// be reached, the signup is refused rather than let through unchecked.
-async function verifyTurnstile(token, ip) {
-  if (!token || typeof token !== 'string' || token.length > 2048) return false;
-  const form = new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY, response: token });
-  if (ip) form.set('remoteip', ip);
+const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const hmac = (key, s) => crypto.createHmac('sha256', key).update(s).digest('hex');
+
+function createChallenge(key) {
+  const now = Math.floor(Date.now() / 1000);
+  const salt = `${crypto.randomBytes(12).toString('hex')}?expires=${now + ALTCHA_TTL_SECONDS}&issued=${now}`;
+  const number = crypto.randomInt(0, ALTCHA_MAX_NUMBER + 1);
+  const challenge = sha256(salt + number);
+  return { algorithm: 'SHA-256', challenge, maxnumber: ALTCHA_MAX_NUMBER, salt, signature: hmac(key, challenge) };
+}
+
+// Returns null if the solution is good, otherwise a short reason for the log.
+function checkSolution(key, payload) {
+  let p;
   try {
-    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      body: form,
-    });
-    const result = await res.json();
-    if (!result.success) console.warn('subscribe: Turnstile rejected', result['error-codes']);
-    return result.success === true;
+    p = JSON.parse(Buffer.from(String(payload || ''), 'base64').toString('utf8'));
   } catch (err) {
-    console.error('subscribe: Turnstile verify failed', err);
-    return false;
+    return 'unreadable';
   }
+  if (!p || p.algorithm !== 'SHA-256' || typeof p.salt !== 'string' || typeof p.challenge !== 'string'
+      || typeof p.signature !== 'string' || !Number.isInteger(p.number)) return 'malformed';
+  const expected = Buffer.from(hmac(key, p.challenge));
+  const given = Buffer.from(p.signature);
+  if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return 'bad-signature';
+  if (sha256(p.salt + p.number) !== p.challenge) return 'wrong-answer';
+  const params = new URLSearchParams(p.salt.split('?')[1] || '');
+  const now = Math.floor(Date.now() / 1000);
+  if (!(Number(params.get('expires')) > now)) return 'expired';
+  if (!(now - Number(params.get('issued')) >= MIN_SECONDS)) return 'too-fast';
+  return null;
 }
 
 function clean(value, max) {
@@ -65,7 +96,8 @@ function clean(value, max) {
 
 exports.handler = async function handler(event) {
   if (event.httpMethod === 'GET') {
-    return json(200, { turnstileSiteKey: turnstileEnabled() ? process.env.TURNSTILE_SITE_KEY : null });
+    const key = altchaKey();
+    return json(200, { altcha: key ? createChallenge(key) : null });
   }
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
 
@@ -85,12 +117,15 @@ exports.handler = async function handler(event) {
 
   if (!EMAIL_RE.test(email)) return json(400, { error: 'Please enter a valid email address.' });
 
-  if (turnstileEnabled()) {
-    const headers = event.headers || {};
-    const ip = headers['x-nf-client-connection-ip'] || (headers['x-forwarded-for'] || '').split(',')[0].trim();
-    if (!(await verifyTurnstile(data.turnstile_token, ip))) {
-      return json(400, { error: 'Please complete the verification check and try again.', captcha: true });
+  const key = altchaKey();
+  if (key) {
+    const problem = checkSolution(key, data.altcha);
+    if (problem) {
+      console.warn('subscribe: spam check failed:', problem);
+      return json(400, { error: 'Something went wrong. Please reload the page and try again.' });
     }
+  } else {
+    console.warn('subscribe: no ALTCHA_HMAC_KEY or BEEHIIV_API_KEY, spam check is off');
   }
 
   const { BEEHIIV_API_KEY, BEEHIIV_PUBLICATION_ID, BEEHIIV_AUTOMATION_ID } = process.env;

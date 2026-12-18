@@ -3,80 +3,72 @@
 // "ebook sent" confirmation. Used by every page with #ebook-modal or a
 // .signup-form.
 //
-// CAPTCHA: if the server has Cloudflare Turnstile keys set, GET /api/subscribe
-// returns the public site key and every form gets a Turnstile widget above
-// its submit button. The server refuses signups without a valid token.
+// Spam check (no CAPTCHA to click): GET /api/subscribe hands out a signed
+// ALTCHA proof-of-work challenge, solved here in the background (well under a second on desktop) as soon as
+// the page is idle, and the answer goes along with the signup. The server
+// refuses signups without a valid answer, or sent within 3s of the
+// challenge being issued. See netlify/functions/subscribe.js.
 (function() {
-  // ---- Turnstile CAPTCHA -------------------------------------------------
-  var captcha = { siteKey: null, ready: null, widgets: [] };
+  // ---- Invisible proof of work -------------------------------------------
+  var MIN_MS = 3000;     // matches MIN_SECONDS in subscribe.js
+  var pow = null;        // Promise<{payload, issuedMs, expiresMs} | null>
 
-  function loadTurnstile() {
-    if (captcha.ready) return captcha.ready;
-    captcha.ready = fetch('/api/subscribe', { method: 'GET' })
-      .then(function(r) { return r.ok ? r.json() : {}; })
-      .catch(function() { return {}; })
-      .then(function(cfg) {
-        captcha.siteKey = cfg.turnstileSiteKey || null;
-        if (!captcha.siteKey) return false;
-        return new Promise(function(resolve) {
-          window.__rcTurnstileLoaded = function() { resolve(true); };
-          var s = document.createElement('script');
-          s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__rcTurnstileLoaded';
-          s.async = true;
-          s.defer = true;
-          s.onerror = function() { resolve(false); };
-          document.head.appendChild(s);
-        });
-      });
-    return captcha.ready;
+  function toHex(buf) {
+    var bytes = new Uint8Array(buf), out = '';
+    for (var i = 0; i < bytes.length; i++) out += ('0' + bytes[i].toString(16)).slice(-2);
+    return out;
   }
 
-  // Renders the widget into a form once it is visible (the modal's form
-  // waits until the modal opens: Turnstile can't render inside display:none).
-  function ensureWidget(form) {
-    return loadTurnstile().then(function(ok) {
-      if (!ok || !window.turnstile || form._captcha) return;
-      if (!form.offsetParent) return;
-      var box = document.createElement('div');
-      box.className = 'signup-captcha';
-      var submit = form.querySelector('.signup-submit');
-      form.insertBefore(box, submit);
-      var entry = { token: '', waiters: [] };
-      entry.id = window.turnstile.render(box, {
-        sitekey: captcha.siteKey,
-        theme: form.closest('.ebook-modal') ? 'light' : 'dark',
-        size: 'flexible',
-        callback: function(token) {
-          entry.token = token;
-          entry.waiters.splice(0).forEach(function(fn) { fn(token); });
-        },
-        'expired-callback': function() { entry.token = ''; },
-        'error-callback': function() { entry.token = ''; }
-      });
-      form._captcha = entry;
-    });
-  }
-
-  // Resolves with a token, '' if the CAPTCHA is off, or rejects if the
-  // visitor hasn't passed the check within 15s.
-  function getToken(form) {
-    return ensureWidget(form).then(function() {
-      var entry = form._captcha;
-      if (!entry) return captcha.siteKey ? Promise.reject(new Error('captcha')) : '';
-      if (entry.token) return entry.token;
-      return new Promise(function(resolve, reject) {
-        entry.waiters.push(resolve);
-        setTimeout(function() { reject(new Error('captcha')); }, 15000);
-      });
-    });
-  }
-
-  function resetWidget(form) {
-    var entry = form._captcha;
-    if (entry && window.turnstile) {
-      entry.token = '';
-      window.turnstile.reset(entry.id);
+  async function solve(ch) {
+    var enc = new TextEncoder();
+    var started = Date.now();
+    for (var n = 0; n <= ch.maxnumber; n++) {
+      var h = await crypto.subtle.digest('SHA-256', enc.encode(ch.salt + n));
+      if (toHex(h) !== ch.challenge) continue;
+      var params = new URLSearchParams(ch.salt.split('?')[1] || '');
+      return {
+        payload: btoa(JSON.stringify({
+          algorithm: ch.algorithm, challenge: ch.challenge, number: n,
+          salt: ch.salt, signature: ch.signature, took: Date.now() - started
+        })),
+        issuedMs: Number(params.get('issued')) * 1000,
+        expiresMs: Number(params.get('expires')) * 1000
+      };
     }
+    return null;
+  }
+
+  // Fetches and solves a fresh challenge. Resolves null if the check is off
+  // on the server, or this browser can't run it (the server then decides).
+  function startProof() {
+    pow = fetch('/api/subscribe', { method: 'GET', cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : {}; })
+      .then(function(cfg) {
+        if (!cfg.altcha || !window.crypto || !crypto.subtle) return null;
+        return solve(cfg.altcha);
+      })
+      .catch(function() { return null; });
+    return pow;
+  }
+
+  // The answer to send with a signup ('' if none). Refreshes an expired
+  // challenge, and waits out the server's minimum delay if the visitor is
+  // faster than it (e.g. browser autofill straight after page load).
+  function getProof() {
+    return (pow || startProof()).then(function(p) {
+      if (p && p.expiresMs - Date.now() < 60000) return startProof().then(getProof);
+      if (!p) return '';
+      var wait = p.issuedMs + MIN_MS + 250 - Date.now();
+      return new Promise(function(resolve) {
+        setTimeout(function() { resolve(p.payload); }, Math.max(0, wait));
+      });
+    });
+  }
+
+  if (document.querySelector('.signup-form')) {
+    var kick = function() { if (!pow) startProof(); };
+    if ('requestIdleCallback' in window) requestIdleCallback(kick, { timeout: 2000 });
+    else setTimeout(kick, 500);
   }
   // ------------------------------------------------------------------------
 
@@ -109,8 +101,6 @@
       ? document.getElementById('ebook-modal-success-title')
       : modal.querySelector('.signup-input');
     if (target) target.focus();
-    var modalForm = modal.querySelector('.signup-form');
-    if (view === 'form' && modalForm) ensureWidget(modalForm);
   }
 
   function closeModal() {
@@ -139,7 +129,6 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   document.querySelectorAll('.signup-form').forEach(function(form) {
-    ensureWidget(form);
     var submit = form.querySelector('.signup-submit');
     var error = form.querySelector('.signup-error');
     var submitLabel = submit ? submit.textContent : '';
@@ -162,11 +151,8 @@
       submit.disabled = true;
       submit.textContent = 'Sending…';
 
-      getToken(form)
-        .catch(function() {
-          throw new Error('Please complete the verification check above the button.');
-        })
-        .then(function(token) {
+      getProof()
+        .then(function(proof) {
           return fetch('/api/subscribe', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -176,7 +162,7 @@
               email: email,
               company: form.elements.company.value,
               page: window.location.href,
-              turnstile_token: token
+              altcha: proof
             })
           });
         })
@@ -194,8 +180,8 @@
           showError(err instanceof TypeError || !err.message ? 'Something went wrong. Please try again in a moment.' : err.message);
         })
         .then(function() {
-          // Tokens are single-use: get a fresh one for any retry.
-          resetWidget(form);
+          // Fresh challenge for the next signup or retry.
+          startProof();
           submit.disabled = false;
           submit.textContent = submitLabel;
         });
