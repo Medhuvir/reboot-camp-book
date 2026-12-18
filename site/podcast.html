@@ -2,23 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta name="robots" content="index, follow">
-<meta name="description" content="The Reboot Camp podcast — candid conversations and real talk for men over 40, hosted by Bill McGlone.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="description" content="Reboot Camp is a weekly podcast for men over 40 hosted by coach Bill McGlone. Straight talk on reinvention, fitness, career and life after setbacks. Listen on Apple Podcasts, Spotify or YouTube.">
 <meta name="author" content="Bill McGlone">
-<title>Podcast — Reboot Camp Coaching</title>
+<title>Reboot Camp Podcast — Straight Talk for Men Over 40 | Bill McGlone</title>
 <link rel="canonical" href="https://rebootcampcoaching.com/podcast.html">
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rebootcampcoaching.com/podcast.html">
 <meta property="og:site_name" content="Reboot Camp Coaching">
-<meta property="og:title" content="Podcast — Reboot Camp Coaching">
+<meta property="og:title" content="The Reboot Camp Podcast with Bill McGlone">
 <meta property="og:description" content="The Reboot Camp podcast — candid conversations and real talk for men over 40, hosted by Bill McGlone.">
 <meta property="og:image" content="https://rebootcampcoaching.com/images/Reboot-Newsletter.png">
 <meta property="og:locale" content="en_US">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Podcast — Reboot Camp Coaching">
+<meta name="twitter:title" content="The Reboot Camp Podcast with Bill McGlone">
 <meta name="twitter:description" content="The Reboot Camp podcast — candid conversations and real talk for men over 40, hosted by Bill McGlone.">
 <meta name="twitter:image" content="https://rebootcampcoaching.com/images/Reboot-Newsletter.png">
 
@@ -29,6 +29,10 @@
 <link rel="stylesheet" href="landing.css?v=20260930">
 <link rel="icon" type="image/png" href="images/Favicon@0.75x.png">
 <link rel="icon" type="image/svg+xml" href="images/Favicon.svg">
+<link rel="apple-touch-icon" href="images/Favicon@0.75x.png">
+<meta name="theme-color" content="#0F172A">
+<link rel="alternate" type="application/rss+xml" title="Reboot Camp Podcast" href="https://rss.beehiiv.com/podcasts/019fede3-607b-7f64-bcbf-b101b95dc069.xml">
+<link rel="alternate" type="application/rss+xml" title="A Letter From Camp (newsletter)" href="https://rss.beehiiv.com/feeds/UvfEUB9QlF.xml">
 <style>
   /* Scoped to this page only — episode cards mirror radio.html's card
      treatment, using Blueprint tokens already defined in style.css */
@@ -64,6 +68,16 @@
     display: block;
     margin-top: 16px;
   }
+  .podcast-card-link {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan-deep);
+  }
+  .podcast-card-title a { color: inherit; text-decoration: none; }
+  .podcast-card-title a:hover { text-decoration: underline; }
+  .podcast-subscribe { margin-top: 28px; }
   .podcast-placeholder {
     min-height: 200px;
     background: var(--midnight);
@@ -76,8 +90,27 @@
     border-radius: 4px;
   }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "PodcastSeries",
+  "name": "Reboot Camp",
+  "url": "https://rebootcampcoaching.com/podcast.html",
+  "description": "A weekly show for men over 40 who reject the idea that success, reinvention, and fulfillment have an expiration date. Hosted by Bill McGlone.",
+  "image": "https://media.beehiiv.com/uploads/asset/file/88dcf71c-504e-42a2-a060-4ad842e9a0cf/reboot_camp_podcast_cover_OPT_1600x1600_1.png",
+  "inLanguage": "en",
+  "author": { "@type": "Person", "name": "Bill McGlone" },
+  "webFeed": "https://rss.beehiiv.com/podcasts/019fede3-607b-7f64-bcbf-b101b95dc069.xml",
+  "sameAs": [
+    "https://podcasts.apple.com/us/podcast/id6807124706",
+    "https://open.spotify.com/show/51LyapIgE2mJryfr4vdM7q",
+    "https://www.youtube.com/channel/UCUXKyBnFdOjpTYax2XiBm5w"
+  ]
+}
+</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <!-- Navigation -->
 <nav class="ebook-nav landing-nav" id="landing-nav" aria-label="Primary navigation">
@@ -116,17 +149,25 @@
 </nav>
 <div class="nav-overlay" id="nav-overlay"></div>
 
+<main id="main">
+
 <!-- ============================================
      HERO
      ============================================ -->
 <header class="landing-hero">
-  <img src="images/herobg-blue3.jpg" alt="Hazy blue city skyline at dusk, reflected on the water" class="landing-hero-image">
+  <img src="images/herobg-blue3.jpg" alt="Hazy blue city skyline at dusk, reflected on the water" class="landing-hero-image" width="1920" height="1282" fetchpriority="high">
   <div class="landing-hero-overlay"></div>
   <div class="landing-hero-content">
     <span class="cover-overline">The Podcast</span>
     <h1 class="cover-title animate-heading">The Reboot Camp Podcast</h1>
     <div class="cover-rule"></div>
-    <p class="landing-hero-sub">Candid conversations and real talk for men over 40 who want to play their second half at the highest level.</p>
+    <p class="landing-hero-sub">Candid conversations and real talk for men over 40 who want to play their second half at the highest level. New episodes weekly.</p>
+    <div class="landing-hero-actions podcast-subscribe" aria-label="Listen and subscribe">
+      <a href="https://podcasts.apple.com/us/podcast/id6807124706" class="cta-button cta-button-no-glow" target="_blank" rel="noopener">Apple Podcasts</a>
+      <a href="https://open.spotify.com/show/51LyapIgE2mJryfr4vdM7q" class="cta-button-secondary" target="_blank" rel="noopener">Spotify</a>
+      <a href="https://www.youtube.com/channel/UCUXKyBnFdOjpTYax2XiBm5w" class="cta-button-secondary" target="_blank" rel="noopener">YouTube</a>
+      <a href="https://rss.beehiiv.com/podcasts/019fede3-607b-7f64-bcbf-b101b95dc069.xml" class="cta-button-secondary" target="_blank" rel="noopener">RSS</a>
+    </div>
   </div>
 </header>
 
@@ -135,15 +176,19 @@
      ============================================ -->
 <article class="chapter landing-chapter chapter-pre-promo">
   <div class="ebook-body">
-    <div id="podcast-episodes"></div>
+    <h2 class="visually-hidden">Latest episodes</h2>
+    <div id="podcast-episodes" aria-live="polite"><div class="podcast-placeholder">Loading episodes…</div></div>
   </div>
 </article>
+
+</main>
 
 <!-- ============================================
      FOOTER
      ============================================ -->
 <footer class="ebook-footer" role="contentinfo">
   <img src="images/Reboot-dark.svg" alt="Reboot Camp" class="footer-logo">
+  <p class="footer-care">Reboot Camp is coaching, not therapy or medical care. If you're struggling or in crisis, call or text <a href="tel:988">988</a> (US Suicide &amp; Crisis Lifeline) — it's free, confidential and open 24/7.</p>
   <p class="footer-legal">© 2026 Reboot Camp · Bill McGlone · rebootcampcoaching.com<br>All rights reserved.</p>
   <div class="footer-producer">
     <span class="dn-produced">Produced by</span>
@@ -238,20 +283,28 @@
     .then(function (data) {
       var episodes = data.episodes || [];
       if (!episodes.length) throw new Error('empty');
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
       wrap.innerHTML = '<div class="process-grid">' + episodes.map(function (ep) {
         var date = ep.pubDate ? new Date(ep.pubDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
         var duration = formatDuration(ep.duration);
-        return '<div class="process-card podcast-card">' +
+        var title = esc(ep.title);
+        var link = /^https:\/\//.test(ep.link || '') ? esc(ep.link) : '';
+        return '<article class="process-card podcast-card">' +
           '<div class="podcast-card-head">' +
-          (ep.image ? '<img src="' + ep.image + '" alt="" class="podcast-card-art" loading="lazy">' : '') +
+          (ep.image ? '<img src="' + esc(ep.image) + '" alt="" class="podcast-card-art" width="64" height="64" loading="lazy">' : '') +
           '<div class="podcast-card-meta">' +
-          '<h3 class="problem-card-title">' + ep.title + '</h3>' +
-          '<span class="podcast-card-date">' + [date, duration].filter(Boolean).join(' · ') + '</span>' +
+          '<h3 class="problem-card-title podcast-card-title">' + (link ? '<a href="' + link + '" target="_blank" rel="noopener">' + title + '</a>' : title) + '</h3>' +
+          '<span class="podcast-card-date">' + esc([date, duration].filter(Boolean).join(' · ')) + '</span>' +
           '</div>' +
           '</div>' +
-          '<p class="problem-card-desc">' + ep.description + '</p>' +
-          (ep.audioUrl ? '<audio class="podcast-card-audio" controls preload="none" src="' + ep.audioUrl + '"></audio>' : '') +
-          '</div>';
+          '<p class="problem-card-desc">' + esc(ep.description) + '</p>' +
+          (ep.audioUrl ? '<audio class="podcast-card-audio" controls preload="none" src="' + esc(ep.audioUrl) + '" aria-label="Play ' + title + '"></audio>' : '') +
+          (link ? '<a class="podcast-card-link" href="' + link + '" target="_blank" rel="noopener">Show notes &amp; full episode &rarr;</a>' : '') +
+          '</article>';
       }).join('') + '</div>';
     })
     .catch(function () {
@@ -260,7 +313,7 @@
 })();
 </script>
 
-<script src="signup.js?v=20260930" defer></script>
+<script src="signup.js?v=20261218b" defer></script>
 <script src="nav.js?v=20260930" defer></script>
 </body>
 </html>

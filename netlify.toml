@@ -10,6 +10,21 @@
   to = "/.netlify/functions/:splat"
   status = 200
 
+# Baseline security headers for every response.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Images are versioned by filename changes; cache them for a week.
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
 # Always revalidate CSS/JS so returning visitors never get a stale
 # landing.css paired with newer HTML (unstyled signup modal in Chrome).
 [[headers]]
